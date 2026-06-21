@@ -16,6 +16,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import com.buzzin.config.Unique8Config;
+import com.buzzin.mirror.MirrorOfRuinManager;
 
 import java.util.List;
 
@@ -69,6 +70,13 @@ public class GentlemansGustProjectileEntity extends ThrowableItemProjectile {
     private void burst() {
         Unique8Config.GentlemansGustConfig config = Unique8Config.get().gentlemansGust;
 
+        Entity owner = getOwner();
+
+        if (owner instanceof LivingEntity livingOwner
+                && MirrorOfRuinManager.isSuppressed(livingOwner)) {
+            return;
+        }
+
         Vec3 center = position();
 
         double burstRadius = config.projectileBurstRadius;
@@ -90,6 +98,11 @@ public class GentlemansGustProjectileEntity extends ThrowableItemProjectile {
         );
 
         for (LivingEntity entity : entities) {
+
+            if (MirrorOfRuinManager.isSuppressed(entity)) {
+                continue;
+            }
+
             Vec3 entityCenter = entity.getBoundingBox().getCenter();
             Vec3 direction = entityCenter.subtract(center);
 

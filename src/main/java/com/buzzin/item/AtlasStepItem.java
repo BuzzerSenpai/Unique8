@@ -21,14 +21,14 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 import com.buzzin.config.Unique8Config;
+import com.buzzin.mirror.MirrorOfRuinManager;
 
 public class AtlasStepItem extends Item {
     private static final String BOUND_KEY = "AtlasStepBound";
@@ -48,6 +48,18 @@ public class AtlasStepItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+
+        if (MirrorOfRuinManager.isSuppressed(player)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(
+                        Component.literal("The Mirror of Ruin nullifies Atlas Step.")
+                                .withStyle(ChatFormatting.DARK_RED),
+                        true
+                );
+            }
+
+            return InteractionResultHolder.fail(stack);
+        }
 
         if (level.isClientSide) {
             return InteractionResultHolder.success(stack);
@@ -174,6 +186,11 @@ public class AtlasStepItem extends Item {
     public static boolean teleportEntityToBoundLocation(ItemStack stack, Entity entity) {
         CompoundTag tag = stack.getTag();
 
+        if (entity instanceof LivingEntity livingEntity
+                && MirrorOfRuinManager.isSuppressed(livingEntity)) {
+            return false;
+        }
+
         if (tag == null || !tag.getBoolean(BOUND_KEY)) {
             return false;
         }
@@ -231,6 +248,15 @@ public class AtlasStepItem extends Item {
 
     public static void teleportToBoundLocation(ItemStack stack, ServerPlayer player) {
         CompoundTag tag = stack.getTag();
+
+        if (MirrorOfRuinManager.isSuppressed(player)) {
+            player.displayClientMessage(
+                    Component.literal("The Mirror of Ruin prevents Atlas Step from activating.")
+                            .withStyle(ChatFormatting.DARK_RED),
+                    true
+            );
+            return;
+        }
 
         if (tag == null || !tag.getBoolean(BOUND_KEY)) {
             player.displayClientMessage(

@@ -4,7 +4,10 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "FallingBlockMixin",
-    "PlayerMiningSpeedMixin"
+    "PlayerMiningSpeedMixin",
+    "MirrorEnchantmentHelperMixin",
+    "MirrorLivingEntityMixin"
+
   ],
   "injectors": {
     "defaultRequire": 1

@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.Rarity;
 
 public class ModItems {
     public static final Item AXE_OF_CREATION = registerItem(
@@ -42,6 +43,14 @@ public class ModItems {
             "gentlemans_gust",
             new GentlemansGustItem(new Item.Properties().stacksTo(1))
     );
+    public static final Item MIRROR_OF_RUIN = registerItem(
+            "mirror_of_ruin",
+            new MirrorOfRuinItem(
+                    new Item.Properties()
+                            .stacksTo(1)
+                            .rarity(Rarity.EPIC)
+            )
+    );
 
     public static void registerModItems() {
         TheAxeOfCreation.LOGGER.info("Registering Unique 8 Items");
@@ -50,6 +59,7 @@ public class ModItems {
             entries.accept(AXE_OF_CREATION);
             entries.accept(ATLAS_STEP);
             entries.accept(GENTLEMANS_GUST);
+            entries.accept(MIRROR_OF_RUIN);
         });
     }
 }

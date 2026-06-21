@@ -43,6 +43,7 @@ import java.util.List;
 
 import com.buzzin.config.Unique8Config;
 import com.buzzin.util.AxePlacementContext;
+import com.buzzin.mirror.MirrorOfRuinManager;
 
 public class AxeOfCreationItem extends AxeItem {
     private static final String DIAMETER_KEY = "SphereDiameter";
@@ -58,6 +59,18 @@ public class AxeOfCreationItem extends AxeItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack axeStack = player.getItemInHand(hand);
+
+        if (MirrorOfRuinManager.isSuppressed(player)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(
+                        Component.literal("The Mirror of Ruin nullifies the Axe of Creation.")
+                                .withStyle(ChatFormatting.DARK_RED),
+                        true
+                );
+            }
+
+            return InteractionResultHolder.fail(axeStack);
+        }
 
         if (player.isShiftKeyDown()) {
             cycleDiameter(level, player, axeStack);
@@ -156,6 +169,18 @@ public class AxeOfCreationItem extends AxeItem {
         }
 
         ItemStack axeStack = context.getItemInHand();
+
+        if (MirrorOfRuinManager.isSuppressed(player)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(
+                        Component.literal("The Mirror of Ruin nullifies the Axe of Creation.")
+                                .withStyle(ChatFormatting.DARK_RED),
+                        true
+                );
+            }
+
+            return InteractionResult.FAIL;
+        }
 
         if (player.isShiftKeyDown()) {
             cycleDiameter(level, player, axeStack);

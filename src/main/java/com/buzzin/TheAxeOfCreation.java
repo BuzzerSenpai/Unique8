@@ -12,6 +12,7 @@ import com.buzzin.event.AtlasStepTeleportScheduler;
 import com.buzzin.entity.ModEntities;
 import com.buzzin.world.GenesisWaterManager;
 import com.buzzin.effect.ModEffects;
+import com.buzzin.mirror.MirrorOfRuinManager;
 
 public class TheAxeOfCreation implements ModInitializer {
 	public static final String MOD_ID = "unique8";
@@ -32,6 +33,7 @@ public class TheAxeOfCreation implements ModInitializer {
         ModEntities.registerModEntities();
         GenesisWaterManager.register();
         ModEffects.registerModEffects();
+        MirrorOfRuinManager.initialize();
 
 		LOGGER.info("Unique 8 loaded!");
 	}

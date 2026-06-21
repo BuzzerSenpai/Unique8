@@ -1,6 +1,8 @@
 package com.buzzin.item;
 
 import com.buzzin.entity.GenesisWaterBottleEntity;
+import com.buzzin.mirror.MirrorOfRuinManager;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -24,6 +26,18 @@ public class GenesisWaterItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+
+        if (MirrorOfRuinManager.isSuppressed(player)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(
+                        Component.literal("The Mirror of Ruin nullifies Genesis Water.")
+                                .withStyle(ChatFormatting.DARK_RED),
+                        true
+                );
+            }
+
+            return InteractionResultHolder.fail(stack);
+        }
 
         level.playSound(
                 null,
