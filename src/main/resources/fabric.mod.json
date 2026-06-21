@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "unique8",
+	"version": "${version}",
+	"name": "Unique 8",
+	"description": "Adds the Unique Kingdom Items",
+	"authors": [
+		"BuzzerSenpai"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "MIT",
+	"icon": "assets/unique8/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.buzzin.TheAxeOfCreation"
+		],
+		"client": [
+			"com.buzzin.client.Unique8Client"
+		]
+	},
+	"mixins": [
+      "unique8.mixins.json",
+		{
+			"config": "the-axe-of-creation.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.2",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
+	}
+}
