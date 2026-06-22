@@ -6,7 +6,15 @@
     "FallingBlockMixin",
     "PlayerMiningSpeedMixin",
     "MirrorEnchantmentHelperMixin",
-    "MirrorLivingEntityMixin"
+    "MirrorLivingEntityMixin",
+    "MirrorPlayerMixin",
+    "MirrorExperienceOrbMixin",
+    "MirrorBlockLootMixin",
+    "MirrorUnbreakingMixin",
+    "MirrorBowItemMixin",
+    "MirrorCrossbowItemMixin",
+    "MirrorAbstractArrowMixin",
+    "MirrorTippedArrowMixin"
 
   ],
   "injectors": {
