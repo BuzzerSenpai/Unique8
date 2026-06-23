@@ -59,6 +59,14 @@ public class ModItems {
                             .rarity(Rarity.EPIC)
             )
     );
+    public static final Item ZEUS_JUICES = registerItem(
+            "zeus_juices",
+            new ZeusJuicesItem(
+                    new Item.Properties()
+                            .stacksTo(1)
+                            .rarity(Rarity.EPIC)
+            )
+    );
 
     public static void registerModItems() {
         TheAxeOfCreation.LOGGER.info("Registering Unique 8 Items");
@@ -70,6 +78,7 @@ public class ModItems {
             entries.accept(MIRROR_OF_RUIN);
             entries.accept(HADES_ARMAGEDDON);
             entries.accept(GENESIS_WATER);
+            entries.accept(ZEUS_JUICES);
         });
     }
 }

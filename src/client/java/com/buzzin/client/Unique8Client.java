@@ -29,6 +29,11 @@ public class Unique8Client implements ClientModInitializer {
                 )
         );
 
+        EntityRendererRegistry.register(
+                ModEntities.ZEUS_JUICES_SNOWBALL,
+                ThrownItemRenderer::new
+        );
+
         ColorProviderRegistry.ITEM.register(
                 (stack, tintIndex) -> tintIndex == 0 ? 0x3F76E4 : 0xFFFFFF,
                 ModItems.GENESIS_WATER

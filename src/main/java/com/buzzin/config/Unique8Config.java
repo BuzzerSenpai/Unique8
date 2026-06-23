@@ -29,6 +29,8 @@ public class Unique8Config {
     public GentlemansGustConfig gentlemansGust = new GentlemansGustConfig();
     public MirrorOfRuinConfig mirrorOfRuin = new MirrorOfRuinConfig();
     public HadesArmageddonConfig hadesArmageddon = new HadesArmageddonConfig();
+    public ZeusJuicesConfig zeusJuices = new ZeusJuicesConfig();
+    public AdminProtectionConfig adminProtection = new AdminProtectionConfig();
 
     public static class AxeOfCreationConfig {
         public int defaultDiameter = 5;
@@ -206,6 +208,52 @@ public class Unique8Config {
             this.explosionPower = explosionPower;
             this.levelCost = levelCost;
         }
+    }
+
+    public static class ZeusJuicesConfig {
+        public int levelCost = 1;
+
+        /*
+         * Vanilla snowballs use about 1.5F.
+         */
+        public float throwSpeed = 1.7F;
+        public float throwDivergence = 1.0F;
+
+        /*
+         * One means lightning every game tick.
+         */
+        public int lightningIntervalTicks = 1;
+
+        /*
+         * Radius around each lightning strike that affects other players.
+         */
+        public double lightningEffectRadius = 2.5D;
+
+        /*
+         * Seven seconds = 140 ticks.
+         */
+        public int effectDurationTicks = 140;
+        public int slownessAmplifier = 1;
+        public int nauseaAmplifier = 0;
+
+        public boolean creativePlayersBypassXpCost = true;
+        public boolean holderImmuneToAllLightning = true;
+    }
+
+    public static class AdminProtectionConfig {
+
+        /*
+         * When true, protected admins ignore Unique 8 hostile effects.
+         */
+        public boolean enabled = true;
+
+        /*
+         * Vanilla permission level:
+         * 0 = normal player
+         * 2 = typical operator/admin
+         * 4 = highest level
+         */
+        public int minimumPermissionLevel = 2;
     }
 
     public static Unique8Config get() {
@@ -460,6 +508,55 @@ public class Unique8Config {
         sanitizeHadesTier(hadesArmageddon.tier2);
         sanitizeHadesTier(hadesArmageddon.tier3);
 
+        if (zeusJuices == null) {
+            zeusJuices = new ZeusJuicesConfig();
+        }
+
+        zeusJuices.levelCost = Math.max(0, zeusJuices.levelCost);
+
+        zeusJuices.throwSpeed = Math.max(
+                0.1F,
+                Math.min(zeusJuices.throwSpeed, 3.0F)
+        );
+
+        zeusJuices.throwDivergence = Math.max(
+                0.0F,
+                Math.min(zeusJuices.throwDivergence, 10.0F)
+        );
+
+        zeusJuices.lightningIntervalTicks = Math.max(
+                1,
+                zeusJuices.lightningIntervalTicks
+        );
+
+        zeusJuices.lightningEffectRadius = Math.max(
+                0.5D,
+                Math.min(zeusJuices.lightningEffectRadius, 8.0D)
+        );
+
+        zeusJuices.effectDurationTicks = Math.max(
+                1,
+                zeusJuices.effectDurationTicks
+        );
+
+        zeusJuices.slownessAmplifier = Math.max(
+                0,
+                Math.min(zeusJuices.slownessAmplifier, 4)
+        );
+
+        zeusJuices.nauseaAmplifier = Math.max(
+                0,
+                Math.min(zeusJuices.nauseaAmplifier, 4)
+        );
+
+        if (adminProtection == null) {
+            adminProtection = new AdminProtectionConfig();
+        }
+
+        adminProtection.minimumPermissionLevel = Math.max(
+                0,
+                Math.min(adminProtection.minimumPermissionLevel, 4)
+        );
     }
 
     private static void sanitizeHadesTier(HadesTierConfig tier) {

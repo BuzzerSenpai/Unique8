@@ -56,6 +56,24 @@ public class ModEntities {
                             .build()
             );
 
+    public static final EntityType<ZeusJuicesSnowballEntity> ZEUS_JUICES_SNOWBALL =
+            Registry.register(
+                    BuiltInRegistries.ENTITY_TYPE,
+                    new ResourceLocation(
+                            TheAxeOfCreation.MOD_ID,
+                            "zeus_juices_snowball"
+                    ),
+                    FabricEntityTypeBuilder.<ZeusJuicesSnowballEntity>create(
+                                    MobCategory.MISC,
+                                    ZeusJuicesSnowballEntity::new
+                            )
+                            .dimensions(EntityDimensions.fixed(0.25F, 0.25F))
+                            .trackRangeBlocks(64)
+                            .trackedUpdateRate(10)
+                            .forceTrackedVelocityUpdates(true)
+                            .build()
+            );
+
     public static void registerModEntities() {
         TheAxeOfCreation.LOGGER.info("Registering Unique 8 entities");
     }
