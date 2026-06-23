@@ -20,6 +20,15 @@ public class Unique8Client implements ClientModInitializer {
                 ThrownItemRenderer::new
         );
 
+        EntityRendererRegistry.register(
+                ModEntities.HADES_ARMAGEDDON_FIREBALL,
+                context -> new ThrownItemRenderer<>(
+                        context,
+                        1.5F,
+                        true
+                )
+        );
+
         ColorProviderRegistry.ITEM.register(
                 (stack, tintIndex) -> tintIndex == 0 ? 0x3F76E4 : 0xFFFFFF,
                 ModItems.GENESIS_WATER

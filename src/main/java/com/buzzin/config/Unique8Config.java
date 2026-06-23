@@ -27,6 +27,8 @@ public class Unique8Config {
     public AtlasStepConfig atlasStep = new AtlasStepConfig();
     public GenesisWaterConfig genesisWater = new GenesisWaterConfig();
     public GentlemansGustConfig gentlemansGust = new GentlemansGustConfig();
+    public MirrorOfRuinConfig mirrorOfRuin = new MirrorOfRuinConfig();
+    public HadesArmageddonConfig hadesArmageddon = new HadesArmageddonConfig();
 
     public static class AxeOfCreationConfig {
         public int defaultDiameter = 5;
@@ -150,6 +152,62 @@ public class Unique8Config {
         public boolean projectileAffectsOwner = true;
     }
 
+    public static class MirrorOfRuinConfig {
+        public boolean enabled = true;
+
+        public double radius = 36.0D;
+
+        /*
+         * 20 ticks = one second.
+         */
+        public int drainIntervalTicks = 20;
+
+        public int levelsPerDrain = 1;
+
+        /*
+         * Health points, not hearts.
+         * 2.0 means one heart.
+         */
+        public double maxHealthPenaltyPerDrain = 2.0D;
+
+        public boolean creativePlayersBypassDrain = true;
+    }
+
+    public static class HadesArmageddonConfig {
+        public double spawnDistance = 3.0D;
+        public double projectileSpeed = 0.75D;
+        public boolean createsFire = true;
+
+        public HadesTierConfig tier1 = new HadesTierConfig(2, 6);
+        public HadesTierConfig tier2 = new HadesTierConfig(4, 18);
+        public HadesTierConfig tier3 = new HadesTierConfig(6, 36);
+
+        public HadesTierConfig getTier(int tierIndex) {
+            return switch (tierIndex) {
+                case 1 -> tier2;
+                case 2 -> tier3;
+                default -> tier1;
+            };
+        }
+
+        public int getTierCount() {
+            return 3;
+        }
+    }
+
+    public static class HadesTierConfig {
+        public int explosionPower;
+        public int levelCost;
+
+        public HadesTierConfig() {
+        }
+
+        public HadesTierConfig(int explosionPower, int levelCost) {
+            this.explosionPower = explosionPower;
+            this.levelCost = levelCost;
+        }
+    }
+
     public static Unique8Config get() {
         return INSTANCE;
     }
@@ -265,22 +323,30 @@ public class Unique8Config {
                     1.189F,
                     1.414F
             ));
+        }
 
-            if (atlasStep.teleportRadius < 0.0D) {
-                atlasStep.teleportRadius = 0.0D;
-            }
+        if (atlasStep.teleportWarmupTicks < 0) {
+            atlasStep.teleportWarmupTicks = 0;
+        }
 
-            if (atlasStep.teleportGlowDurationTicks < 1) {
-                atlasStep.teleportGlowDurationTicks = 1;
-            }
+        if (atlasStep.teleportTuneVolume < 0.0F) {
+            atlasStep.teleportTuneVolume = 0.0F;
+        }
 
-            if (atlasStep.teleportParticleIntervalTicks < 1) {
-                atlasStep.teleportParticleIntervalTicks = 1;
-            }
+        if (atlasStep.teleportRadius < 0.0D) {
+            atlasStep.teleportRadius = 0.0D;
+        }
 
-            if (atlasStep.teleportParticleCount < 0) {
-                atlasStep.teleportParticleCount = 0;
-            }
+        if (atlasStep.teleportGlowDurationTicks < 1) {
+            atlasStep.teleportGlowDurationTicks = 1;
+        }
+
+        if (atlasStep.teleportParticleIntervalTicks < 1) {
+            atlasStep.teleportParticleIntervalTicks = 1;
+        }
+
+        if (atlasStep.teleportParticleCount < 0) {
+            atlasStep.teleportParticleCount = 0;
         }
 
         if (genesisWater == null) {
@@ -351,6 +417,54 @@ public class Unique8Config {
             gentlemansGust.projectileMaxLifeTicks = 1;
         }
 
+        if (mirrorOfRuin == null) {
+            mirrorOfRuin = new MirrorOfRuinConfig();
+        }
+
+        mirrorOfRuin.radius = Math.max(0.0D, Math.min(mirrorOfRuin.radius, 128.0D));
+        mirrorOfRuin.drainIntervalTicks = Math.max(1, mirrorOfRuin.drainIntervalTicks);
+        mirrorOfRuin.levelsPerDrain = Math.max(0, mirrorOfRuin.levelsPerDrain);
+
+        mirrorOfRuin.maxHealthPenaltyPerDrain = Math.max(
+                0.0D,
+                Math.min(mirrorOfRuin.maxHealthPenaltyPerDrain, 20.0D)
+        );
+
+        if (hadesArmageddon == null) {
+            hadesArmageddon = new HadesArmageddonConfig();
+        }
+
+        if (hadesArmageddon.tier1 == null) {
+            hadesArmageddon.tier1 = new HadesTierConfig(2, 6);
+        }
+
+        if (hadesArmageddon.tier2 == null) {
+            hadesArmageddon.tier2 = new HadesTierConfig(4, 18);
+        }
+
+        if (hadesArmageddon.tier3 == null) {
+            hadesArmageddon.tier3 = new HadesTierConfig(6, 36);
+        }
+
+        hadesArmageddon.spawnDistance = Math.max(
+                0.5D,
+                Math.min(hadesArmageddon.spawnDistance, 16.0D)
+        );
+
+        hadesArmageddon.projectileSpeed = Math.max(
+                0.05D,
+                Math.min(hadesArmageddon.projectileSpeed, 5.0D)
+        );
+
+        sanitizeHadesTier(hadesArmageddon.tier1);
+        sanitizeHadesTier(hadesArmageddon.tier2);
+        sanitizeHadesTier(hadesArmageddon.tier3);
+
+    }
+
+    private static void sanitizeHadesTier(HadesTierConfig tier) {
+        tier.explosionPower = Math.max(0, Math.min(tier.explosionPower, 32));
+        tier.levelCost = Math.max(0, tier.levelCost);
     }
 
     private static int forceOdd(int value) {

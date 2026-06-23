@@ -1,15 +1,23 @@
 package com.buzzin.mirror;
 
+import com.buzzin.config.Unique8Config;
 import com.buzzin.item.ModItems;
+
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
@@ -18,57 +26,64 @@ import java.util.UUID;
 
 public final class MirrorOfRuinManager {
 
-    // The field reaches 36 blocks in every direction.
-    public static final int FIELD_RADIUS = 36;
-    private static final double FIELD_RADIUS_SQUARED = FIELD_RADIUS * FIELD_RADIUS;
-
-    // One fixed ID lets us remove only the Mirror's health penalty later.
+    /*
+     * One fixed ID lets us remove only the Mirror's health penalty later.
+     * Do not change this UUID after releasing the mod.
+     */
     private static final UUID MIRROR_HEALTH_DRAIN_ID =
             UUID.fromString("2ba23de2-9454-4b6e-9f1c-f9523a7f8d81");
 
-    // Counts game ticks for each active holder.
+    /*
+     * Counts active ticks for each holder.
+     */
     private static final Map<UUID, Integer> ACTIVE_TICKS = new HashMap<>();
 
-    // Counts how many full hearts the Mirror has consumed after XP reaches zero.
-    private static final Map<UUID, Integer> HEARTS_TAKEN = new HashMap<>();
+    /*
+     * Stores the total max-health penalty accumulated during this activation.
+     * This is in health points, not hearts.
+     */
+    private static final Map<UUID, Double> HEALTH_PENALTY_TAKEN = new HashMap<>();
 
     private MirrorOfRuinManager() {
     }
 
-    /*
-     * Call this once from your main mod initializer.
-     *
-     * Minecraft runs 20 server ticks per second. We use this to make
-     * the Mirror remove one XP level every second.
-     */
     public static void initialize() {
-        ServerTickEvents.END_SERVER_TICK.register(MirrorOfRuinManager::onServerTick);
+        ServerTickEvents.END_SERVER_TICK.register(
+                MirrorOfRuinManager::onServerTick
+        );
     }
 
     /*
-     * True only when the exact Mirror item is in the player's offhand.
+     * True only when the config enables the Mirror and the exact item is
+     * in the player's offhand.
      */
     public static boolean isActive(Player player) {
-        return player.getOffhandItem().is(ModItems.MIRROR_OF_RUIN);
+        return config().enabled
+                && player.isAlive()
+                && player.getOffhandItem().is(ModItems.MIRROR_OF_RUIN);
     }
 
     /*
-     * The central check used by every other Unique 8 item.
-     *
-     * The Mirror holder is also considered suppressed. That is intentional:
-     * holding the Mirror prevents the user from using their other artifacts.
+     * Works for players, mobs, arrows, fireballs, and future projectiles.
      */
-    public static boolean isSuppressed(LivingEntity target) {
-        for (Player possibleHolder : target.level().players()) {
-            if (!possibleHolder.isAlive()) {
-                continue;
-            }
+    public static boolean isSuppressed(Entity target) {
+        return isSuppressedAt(target.level(), target.position());
+    }
 
+    public static boolean isSuppressedAt(Level level, Vec3 position) {
+        if (!config().enabled) {
+            return false;
+        }
+
+        double radiusSquared = getRadiusSquared();
+
+        for (Player possibleHolder : level.players()) {
             if (!isActive(possibleHolder)) {
                 continue;
             }
 
-            if (possibleHolder.distanceToSqr(target) <= FIELD_RADIUS_SQUARED) {
+            if (possibleHolder.position().distanceToSqr(position)
+                    <= radiusSquared) {
                 return true;
             }
         }
@@ -79,30 +94,43 @@ public final class MirrorOfRuinManager {
     private static void onServerTick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 
-            // Mirror removed, player died, or player no longer has it equipped.
-            if (!player.isAlive() || !isActive(player)) {
+            /*
+             * Mirror removed, player died, or config disabled.
+             */
+            if (!isActive(player)) {
                 deactivate(player);
                 continue;
             }
 
             removePotionEffectsInField(player);
+
+            /*
+             * Creative users can operate the field without upkeep.
+             */
+            if (player.getAbilities().instabuild
+                    && config().creativePlayersBypassDrain) {
+                continue;
+            }
+
             tickCost(player);
         }
     }
 
     /*
-     * Removes all potion effects from every living entity inside the sphere.
-     *
-     * The AABB is only a fast first search area.
-     * distanceToSqr gives the true circular/spherical 36-block range.
+     * Removes potion effects from every living entity in the true sphere.
+     * The AABB is only used as a fast first search area.
      */
     private static void removePotionEffectsInField(ServerPlayer holder) {
-        AABB searchBox = holder.getBoundingBox().inflate(FIELD_RADIUS);
+        double radius = getRadius();
+        double radiusSquared = radius * radius;
+
+        AABB searchBox = holder.getBoundingBox().inflate(radius);
 
         List<LivingEntity> nearbyEntities = holder.level().getEntitiesOfClass(
                 LivingEntity.class,
                 searchBox,
-                entity -> holder.distanceToSqr(entity) <= FIELD_RADIUS_SQUARED
+                entity -> holder.position().distanceToSqr(entity.position())
+                        <= radiusSquared
         );
 
         for (LivingEntity entity : nearbyEntities) {
@@ -111,89 +139,151 @@ public final class MirrorOfRuinManager {
     }
 
     private static void tickCost(ServerPlayer player) {
-        UUID playerId = player.getUUID();
+        int drainInterval = getDrainIntervalTicks();
 
+        UUID playerId = player.getUUID();
         int ticks = ACTIVE_TICKS.getOrDefault(playerId, 0) + 1;
 
-        if (ticks < 20) {
+        if (ticks < drainInterval) {
             ACTIVE_TICKS.put(playerId, ticks);
             return;
         }
 
-        // One second has passed.
         ACTIVE_TICKS.put(playerId, 0);
 
-        if (player.experienceLevel > 0) {
-            player.giveExperienceLevels(-1);
+        int levelsPerDrain = getLevelsPerDrain();
+
+        /*
+         * Zero means the Mirror has no upkeep cost.
+         */
+        if (levelsPerDrain <= 0) {
             return;
         }
 
-        drainOneMaxHeart(player);
+        /*
+         * Drain whatever levels remain first.
+         * Health drain begins on a later interval once the player reaches zero.
+         */
+        if (player.experienceLevel > 0) {
+            int levelsToRemove = Math.min(
+                    player.experienceLevel,
+                    levelsPerDrain
+            );
+
+            player.giveExperienceLevels(-levelsToRemove);
+            return;
+        }
+
+        drainMaxHealth(player);
     }
 
-    /*
-     * Removes one permanent-for-the-current-activation max heart per second.
-     *
-     * 20 max health -> 18 -> 16 -> 14 ... -> 2 -> death
-     *
-     * Removing the Mirror restores the max-health modifier.
-     * It does not restore current health.
-     */
-    private static void drainOneMaxHeart(ServerPlayer player) {
+    private static void drainMaxHealth(ServerPlayer player) {
+        double penaltyPerDrain = getMaxHealthPenaltyPerDrain();
+
+        /*
+         * A configured value of zero disables health drain after XP runs out.
+         */
+        if (penaltyPerDrain <= 0.0D) {
+            return;
+        }
+
         UUID playerId = player.getUUID();
 
-        int heartsTaken = HEARTS_TAKEN.getOrDefault(playerId, 0) + 1;
-        HEARTS_TAKEN.put(playerId, heartsTaken);
+        double totalPenalty = HEALTH_PENALTY_TAKEN.getOrDefault(
+                playerId,
+                0.0D
+        ) + penaltyPerDrain;
 
-        AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
+        AttributeInstance maxHealth =
+                player.getAttribute(Attributes.MAX_HEALTH);
 
         if (maxHealth == null) {
             return;
         }
 
         /*
-         * Remove the prior penalty first. This reveals the player's normal
-         * max health, including legitimate equipment or modded health bonuses.
+         * Remove the old Mirror modifier first, so this reads the player's
+         * normal max health including any legitimate mod/equipment bonuses.
          */
         maxHealth.removeModifier(MIRROR_HEALTH_DRAIN_ID);
 
         double normalMaxHealth = maxHealth.getValue();
-        double remainingMaxHealth = normalMaxHealth - (heartsTaken * 2.0D);
+        double remainingMaxHealth = normalMaxHealth - totalPenalty;
 
-        // The tenth heart drain from a normal 20-health player kills them.
+        /*
+         * Avoid creating a zero or negative max-health value.
+         */
         if (remainingMaxHealth <= 0.0D) {
+            HEALTH_PENALTY_TAKEN.remove(playerId);
             player.kill();
             return;
         }
 
+        HEALTH_PENALTY_TAKEN.put(playerId, totalPenalty);
+
         AttributeModifier modifier = new AttributeModifier(
                 MIRROR_HEALTH_DRAIN_ID,
                 "Mirror of Ruin health drain",
-                -(heartsTaken * 2.0D),
+                -totalPenalty,
                 AttributeModifier.Operation.ADDITION
         );
 
         maxHealth.addTransientModifier(modifier);
 
-        // Clamp current health down if it is now above the new maximum.
+        /*
+         * Clamp current health down to the new maximum.
+         */
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
     }
 
     /*
-     * Called as soon as the Mirror leaves offhand or the player dies.
+     * Called as soon as the Mirror leaves offhand, the holder dies,
+     * or the config disables the Mirror.
      */
     private static void deactivate(ServerPlayer player) {
         UUID playerId = player.getUUID();
 
         ACTIVE_TICKS.remove(playerId);
-        HEARTS_TAKEN.remove(playerId);
+        HEALTH_PENALTY_TAKEN.remove(playerId);
 
-        AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
+        AttributeInstance maxHealth =
+                player.getAttribute(Attributes.MAX_HEALTH);
 
         if (maxHealth != null) {
             maxHealth.removeModifier(MIRROR_HEALTH_DRAIN_ID);
         }
+    }
+
+    private static Unique8Config.MirrorOfRuinConfig config() {
+        return Unique8Config.get().mirrorOfRuin;
+    }
+
+    private static double getRadius() {
+        return Math.max(
+                0.0D,
+                Math.min(config().radius, 128.0D)
+        );
+    }
+
+    private static double getRadiusSquared() {
+        double radius = getRadius();
+        return radius * radius;
+    }
+
+    private static int getDrainIntervalTicks() {
+        return Math.max(1, config().drainIntervalTicks);
+    }
+
+    private static int getLevelsPerDrain() {
+        return Math.max(0, config().levelsPerDrain);
+    }
+
+    private static double getMaxHealthPenaltyPerDrain() {
+        return Math.max(
+                0.0D,
+                Math.min(config().maxHealthPenaltyPerDrain, 20.0D)
+        );
     }
 }
