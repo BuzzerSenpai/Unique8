@@ -36,24 +36,29 @@ public class ModItems {
 
     public static final Item ATLAS_STEP = registerItem(
             "atlas_step",
-            new AtlasStepItem(new Item.Properties().stacksTo(1))
+            new AtlasStepItem(
+                    new Item.Properties()
+                            .stacksTo(1))
     );
 
     public static final Item GENESIS_WATER = registerItem(
             "genesis_water",
-            new GenesisWaterItem(new Item.Properties().durability(4))
+            new GenesisWaterItem(
+                    new Item.Properties()
+                            .durability(4))
     );
 
     public static final Item GENTLEMANS_GUST = registerItem(
             "gentlemans_gust",
-            new GentlemansGustItem(new Item.Properties().stacksTo(1))
+            new GentlemansGustItem(
+                    new Item.Properties()
+                            .stacksTo(1))
     );
     public static final Item MIRROR_OF_RUIN = registerItem(
             "mirror_of_ruin",
             new MirrorOfRuinItem(
                     new Item.Properties()
                             .stacksTo(1)
-                            .rarity(Rarity.EPIC)
             )
     );
     public static final Item HEAVENLY_WINGS = registerItem(
@@ -62,7 +67,20 @@ public class ModItems {
                     new FabricItemSettings()
                             .equipmentSlot(stack -> EquipmentSlot.CHEST)
                             .stacksTo(1)
-                            .rarity(Rarity.EPIC)
+            )
+    );
+    public static final Item HADES_ARMAGEDDON = registerItem(
+            "hades_armageddon",
+            new HadesArmageddonItem(
+                    new FabricItemSettings()
+                            .stacksTo(1)
+            )
+    );
+    public static final Item ZEUS_JUICES = registerItem(
+            "zeus_juices",
+            new ZeusJuicesItem(
+                    new FabricItemSettings()
+                            .stacksTo(1)
             )
     );
 

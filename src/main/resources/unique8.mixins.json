@@ -15,13 +15,7 @@
     "MirrorCrossbowItemMixin",
     "MirrorAbstractArrowMixin",
     "MirrorTippedArrowMixin"
-
   ],
-
-  "client": [
-    "client.HeavenlyWingsClientMixin"
-  ],
-
   "injectors": {
     "defaultRequire": 1
   }
