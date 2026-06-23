@@ -13,6 +13,7 @@ import com.buzzin.entity.ModEntities;
 import com.buzzin.world.GenesisWaterManager;
 import com.buzzin.effect.ModEffects;
 import com.buzzin.mirror.MirrorOfRuinManager;
+import com.buzzin.wings.HeavenlyWingsManager;
 
 public class TheAxeOfCreation implements ModInitializer {
 	public static final String MOD_ID = "unique8";
@@ -34,6 +35,8 @@ public class TheAxeOfCreation implements ModInitializer {
         GenesisWaterManager.register();
         ModEffects.registerModEffects();
         MirrorOfRuinManager.initialize();
+        MirrorOfRuinManager.initialize();
+        HeavenlyWingsManager.initialize();
 
 		LOGGER.info("Unique 8 loaded!");
 	}

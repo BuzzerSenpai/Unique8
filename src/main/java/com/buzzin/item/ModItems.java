@@ -9,6 +9,11 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.Rarity;
+import com.buzzin.item.HeavenlyWingsItem;
+import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
+import net.minecraft.world.entity.EquipmentSlot;
 
 public class ModItems {
     public static final Item AXE_OF_CREATION = registerItem(
@@ -51,18 +56,11 @@ public class ModItems {
                             .rarity(Rarity.EPIC)
             )
     );
-    public static final Item HADES_ARMAGEDDON = registerItem(
-            "hades_armageddon",
-            new HadesArmageddonItem(
-                    new Item.Properties()
-                            .stacksTo(1)
-                            .rarity(Rarity.EPIC)
-            )
-    );
-    public static final Item ZEUS_JUICES = registerItem(
-            "zeus_juices",
-            new ZeusJuicesItem(
-                    new Item.Properties()
+    public static final Item HEAVENLY_WINGS = registerItem(
+            "heavenly_wings",
+            new HeavenlyWingsItem(
+                    new FabricItemSettings()
+                            .equipmentSlot(stack -> EquipmentSlot.CHEST)
                             .stacksTo(1)
                             .rarity(Rarity.EPIC)
             )
@@ -79,6 +77,7 @@ public class ModItems {
             entries.accept(HADES_ARMAGEDDON);
             entries.accept(GENESIS_WATER);
             entries.accept(ZEUS_JUICES);
+            entries.accept(HEAVENLY_WINGS);
         });
     }
 }

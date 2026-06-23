@@ -17,6 +17,11 @@
     "MirrorTippedArrowMixin"
 
   ],
+
+  "client": [
+    "client.HeavenlyWingsClientMixin"
+  ],
+
   "injectors": {
     "defaultRequire": 1
   }
